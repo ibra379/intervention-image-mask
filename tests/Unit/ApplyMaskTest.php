@@ -7,7 +7,7 @@ use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\ImageManager;
 
 beforeEach(function () {
-    $this->manager = new ImageManager(new GdDriver);
+    $this->manager = new ImageManager(new GdDriver());
 });
 
 it('applies mask to an image', function () {

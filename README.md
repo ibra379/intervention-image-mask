@@ -32,7 +32,7 @@ composer require dialloibrahima/intervention-image-mask
 
 ### Requirements
 
-- PHP 8.1 or higher
+- PHP 8.3 or higher
 - Intervention Image 3.0 or higher
 - GD or Imagick PHP extension
 
