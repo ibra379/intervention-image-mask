@@ -1,93 +1,210 @@
-# :package_description
+# Intervention Image Mask
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/:vendor_slug/:package_slug.svg?style=flat-square)](https://packagist.org/packages/:vendor_slug/:package_slug)
-[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/:vendor_slug/:package_slug/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/:vendor_slug/:package_slug/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://img.shields.io/github/actions/workflow/status/:vendor_slug/:package_slug/fix-php-code-style-issues.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/:vendor_slug/:package_slug/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/:vendor_slug/:package_slug.svg?style=flat-square)](https://packagist.org/packages/:vendor_slug/:package_slug)
-<!--delete-->
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/dialloibrahima/intervention-image-mask.svg?style=flat-square)](https://packagist.org/packages/dialloibrahima/intervention-image-mask)
+[![Tests](https://img.shields.io/badge/tests-17%20passed-brightgreen?style=flat-square)](https://github.com/dialloibrahima/intervention-image-mask/actions)
+[![PHP Version](https://img.shields.io/badge/php-%5E8.1-777BB4?style=flat-square&logo=php)](https://php.net)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE.md)
+
+> 🎭 Restore the beloved `mask()` and `opacity()` methods removed in Intervention Image v3
+
 ---
-This repo can be used to scaffold a Laravel package. Follow these steps to get started:
 
-1. Press the "Use this template" button at the top of this repo to create a new repo with the contents of this skeleton.
-2. Run "php ./configure.php" to run a script that will replace all placeholders throughout all the files.
-3. Have fun creating your package.
-4. If you need help creating a package, consider picking up our <a href="https://laravelpackage.training">Laravel Package Training</a> video course.
+## 🚀 Why This Package?
+
+With the release of **Intervention Image v3**, the popular `mask()` and `opacity()` methods were removed. This package brings them back as clean, framework-agnostic modifiers that work seamlessly with both **GD** and **Imagick** drivers.
+
+### ✨ Features
+
+- 🎭 **Apply masks** to images using alpha channels
+- 🔮 **Control opacity** with precise float values (0.0 to 1.0)
+- 🖼️ **Dual driver support** - Works with both GD and Imagick
+- ⚡ **Zero configuration** - Just install and use
+- 🧪 **Fully tested** - 17 tests with 25 assertions
+- 📦 **Lightweight** - No extra dependencies beyond Intervention Image
+
 ---
-<!--/delete-->
-This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
 
-## Support us
-
-[<img src="https://github-ads.s3.eu-central-1.amazonaws.com/:package_name.jpg?t=1" width="419px" />](https://spatie.be/github-ad-click/:package_name)
-
-We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
-
-We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
-
-## Installation
-
-You can install the package via composer:
+## 📦 Installation
 
 ```bash
-composer require :vendor_slug/:package_slug
+composer require dialloibrahima/intervention-image-mask
 ```
 
-You can publish and run the migrations with:
+### Requirements
 
-```bash
-php artisan vendor:publish --tag=":package_slug-migrations"
-php artisan migrate
-```
+- PHP 8.1 or higher
+- Intervention Image 3.0 or higher
+- GD or Imagick PHP extension
 
-You can publish the config file with:
+---
 
-```bash
-php artisan vendor:publish --tag=":package_slug-config"
-```
+## 🎯 Quick Start
 
-This is the contents of the published config file:
+### Apply a Mask
+
+Use a mask image to define transparency. The mask's alpha channel determines which parts of the original image become transparent.
 
 ```php
-return [
-];
+use DialloIbrahima\InterventionMask\ApplyMask;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
+
+$manager = new ImageManager(new Driver());
+
+// Load your image and mask
+$image = $manager->read('photo.jpg');
+$mask = $manager->read('mask.png');
+
+// Apply the mask
+$result = $image->modify(new ApplyMask($mask));
+
+// Save the result
+$result->toPng()->save('masked-photo.png');
 ```
 
-Optionally, you can publish the views using
+### Set Opacity
 
-```bash
-php artisan vendor:publish --tag=":package_slug-views"
-```
-
-## Usage
+Control the transparency level of an entire image with a simple float value.
 
 ```php
-$variable = new VendorName\Skeleton();
-echo $variable->echoPhrase('Hello, VendorName!');
+use DialloIbrahima\InterventionMask\SetOpacity;
+
+$image = $manager->read('photo.png');
+
+// 50% opacity
+$result = $image->modify(new SetOpacity(0.5));
+
+$result->toPng()->save('semi-transparent.png');
 ```
 
-## Testing
+---
+
+## 📖 API Reference
+
+### `ApplyMask`
+
+Applies a mask image to define transparency regions.
+
+```php
+new ApplyMask(ImageInterface $mask)
+```
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `$mask` | `ImageInterface` | The mask image. Its alpha channel defines transparency. |
+
+**How it works:**
+- White areas (or opaque) in the mask → Image is visible
+- Black areas (or transparent) in the mask → Image becomes transparent
+- Gray areas → Partial transparency
+
+---
+
+### `SetOpacity`
+
+Sets the overall opacity level of an image.
+
+```php
+new SetOpacity(float $opacity)
+```
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `$opacity` | `float` | Opacity level from 0.0 (fully transparent) to 1.0 (fully opaque) |
+
+**Examples:**
+- `0.0` → Completely invisible
+- `0.5` → 50% transparent
+- `1.0` → Fully opaque (no change)
+
+---
+
+## 💡 Use Cases
+
+### 🧩 Puzzle Piece Effect
+
+```php
+$piece = $manager->read('puzzle-background.jpg');
+$shape = $manager->read('puzzle-piece-shape.png');
+
+$puzzlePiece = $piece->modify(new ApplyMask($shape));
+```
+
+### 🖼️ Image Watermark with Transparency
+
+```php
+$watermark = $manager->read('logo.png');
+$fadedWatermark = $watermark->modify(new SetOpacity(0.3));
+```
+
+### 📸 Vignette Effect
+
+```php
+$photo = $manager->read('portrait.jpg');
+$vignette = $manager->read('vignette-mask.png');
+
+$vintagePhoto = $photo->modify(new ApplyMask($vignette));
+```
+
+### 🎨 Gradient Fade
+
+```php
+$image = $manager->read('landscape.jpg');
+$gradientMask = $manager->read('horizontal-gradient.png');
+
+$fadedImage = $image->modify(new ApplyMask($gradientMask));
+```
+
+---
+
+## 🔧 Using with Imagick
+
+The package automatically detects and uses the appropriate driver:
+
+```php
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+
+$manager = new ImageManager(new ImagickDriver());
+
+// Same API - driver is detected automatically
+$result = $image->modify(new ApplyMask($mask));
+```
+
+---
+
+## 🧪 Testing
 
 ```bash
 composer test
 ```
 
-## Changelog
+Run static analysis:
 
-Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
+```bash
+composer analyse
+```
 
-## Contributing
+Format code with Pint:
 
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
+```bash
+composer format
+```
 
-## Security Vulnerabilities
+---
 
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
-## Credits
-
-- [:author_name](https://github.com/:author_username)
-- [All Contributors](../../contributors)
-
-## License
+## 📄 License
 
 The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+
+---
+
+## 🙏 Credits
+
+- [Ibrahima Diallo](https://github.com/dialloibrahima)
+- Inspired by the original Intervention Image v2 implementation
+
+---
+
+<p align="center">
+  Made with ❤️ for the PHP community
+</p>
