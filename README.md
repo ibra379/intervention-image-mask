@@ -200,7 +200,7 @@ The MIT License (MIT). Please see [License File](LICENSE.md) for more informatio
 
 ## 🙏 Credits
 
-- [Ibrahima Diallo](https://github.com/dialloibrahima)
+- [Ibrahima Diallo](https://github.com/ibra379)
 - Inspired by the original Intervention Image v2 implementation
 
 ---
